@@ -1,59 +1,54 @@
-# LastVape
+# Sunrise Splash Screen
 
-A quit-vaping app built around one signature moment: a **breathing clean-time counter**.
-Native SwiftUI, iOS 17+, design language "clean air, not a clinic."
+A calm, minimal SwiftUI splash screen — simple flat shapes, smooth easing, one
+clear action, over in 1.5 seconds.
 
-> **Status: Day 1 complete** — the whole app is navigable with realistic mock data and the
-> full design system applied. Persistence (Day 2) and the AI coach + paywall (Day 3) are
-> scaffolded but not yet wired.
+## Animation timeline
 
-## Open & run
+| Time | What happens |
+|------|--------------|
+| 0.0–0.2s | A thin, soft curved horizon line fades in near the bottom third |
+| 0.2–0.8s | A golden sun rises from behind the horizon (ease-out, ~65% visible) |
+| 0.5–1.0s | A soft glow expands (scale 90% → 110%, opacity easing down); the background brightens very slightly |
+| 0.8–1.3s | The logo fades in above the sun while drifting up ~10pt |
+| 1.3–1.5s | Brief hold, then a 0.35s cross-fade to the home screen |
 
-1. Open `LastVape.xcodeproj` in **Xcode 26 or newer** (required for the real Liquid Glass
-   API; the app falls back to materials at runtime on iOS 17–25).
-2. Select the **LastVape** scheme and run on a simulator or a real iPhone.
-3. Deployment target is **iOS 17.0**.
+## Files
 
-No Swift packages to resolve yet — Day 1 has zero dependencies. RevenueCat goes in on Day 3.
+- `Sunrise/SunriseSplashView.swift` — the splash screen and all animation logic
+- `Sunrise/SunriseApp.swift` — app entry point; `RootView` handles the splash → home hand-off
+- `Sunrise/HomeView.swift` — placeholder home screen the splash transitions into
 
-## What's here
+The splash respects Reduce Motion: it renders the finished scene immediately
+and skips the animation.
 
-- **Onboarding** — Welcome → Why → Usage → Triggers → personalised Projection → Paywall.
-- **Home** — the hero breathing counter, money saved, streak, next milestone, "Craving?" CTA.
-- **Coach** — chat UI (mock replies) with the free 3/day banner and "I made it through".
-- **Check-in** — clean/slipped toggle + craving-intensity slider + note + recent history.
-- **Progress** — days clean, savings, 30-day grid, full recovery-milestone timeline.
-- **You** — why, quit date, usage facts, subscription row, restart counter.
+## Color palette
 
-## Design system
+| Element | Color |
+|---------|-------|
+| Background | Warm cream `#FAF8F3` (brightens to `#FDFCF8`) |
+| Sun | Soft golden yellow `#FFC857` |
+| Glow | Pale yellow `#FFE9B8` at low opacity |
+| Horizon | Warm gray `#E7DFCE` |
+| Logo | Dark charcoal `#2E2C28` |
 
-Everything flows through `LastVape/Theme/`:
+Swap the `Text("sunrise")` wordmark in `SunriseSplashView` for your own logo
+view, and adjust `Palette.logo` to your brand color.
 
-- `Theme.swift` — color tokens (`deepwater`/`surface`/`breath`/`dawn`/`mist`/`fog`),
-  `Color(hex:)`, the type scale (SF Pro Rounded), spacing grid, radii.
-- `GlassEffect.swift` — `liquidGlass`, `glassCard()`, `glassCapsule()`, `GlassGroup`.
-  Real `.glassEffect` on iOS 26+, material fallback below.
-- `Components/` — `BreathingRing`, `CounterView`, `PrimaryButton`, `StatCard`,
-  `ChatBubble`, `MilestoneRow`.
+## Screenshots
 
-The counter is the only place we're bold. Everything else stays quiet.
+Frames captured across the animation timeline:
 
-## Project layout
+| 0.1s | 0.45s | 0.75s |
+|------|-------|-------|
+| ![Horizon fades in](Screenshots/01-horizon-fades-in-0.1s.png) | ![Sun rising](Screenshots/02-sun-rising-0.45s.png) | ![Glow starting](Screenshots/03-sun-almost-up-glow-starting-0.75s.png) |
 
-```
-LastVape/
-  LastVapeApp.swift          @main, injects AppState, sets dark + breath tint
-  Theme/                     design system + components
-  Models/                    AppState (@Observable, Codable), CheckIn, Milestone
-  Features/                  Onboarding, Paywall, Home, Coach, CheckIn, Progress, Profile
-  Services/                  Time, Money, Milestones, CoachService (Day 3 stub)
-Supabase/functions/craving-coach/index.ts   Edge function (Day 3) — holds the Anthropic secret
-```
+| 1.0s | 1.15s | 1.5s |
+|------|-------|------|
+| ![Logo appearing](Screenshots/04-glow-expanded-logo-appearing-1.0s.png) | ![Logo settling](Screenshots/05-logo-settling-1.15s.png) | ![Final hold](Screenshots/06-final-hold-1.5s.png) |
 
-## Remaining (per the build plan)
+## Using it in Xcode
 
-- **Day 2** — wire `AppState` to UserDefaults; onboarding writes real values; check-ins persist
-  and update the streak; restart sets `quitAt`; coach daily cap.
-- **Day 3** — deploy the Supabase edge function (`ANTHROPIC_API_KEY` as a secret),
-  point `CoachService` at it; add RevenueCat (`pro` entitlement) and wire the paywall;
-  app icon, launch screen, Archive → TestFlight.
+Create a new iOS App project (SwiftUI lifecycle), delete the generated
+`ContentView.swift` and `App` file, and drag the three files from `Sunrise/`
+into the project. iOS 17+ (uses `foregroundStyle` and `#Preview`).
